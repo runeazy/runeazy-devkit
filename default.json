@@ -41,6 +41,14 @@
       "schedule": ["at any time"]
     },
     {
+      "description": "The Android SDK (com.runeazy:*) is versioned with runeazy-sdk's release tag. GitHub Packages' Maven registry can't be read across repositories, so Renovate reads the tags",
+      "matchDatasources": ["maven"],
+      "matchPackageNames": ["com.runeazy:**"],
+      "overrideDatasource": "github-tags",
+      "overridePackageName": "runeazy/runeazy-sdk",
+      "registryUrls": ["https://github.com"]
+    },
+    {
       "matchPackageNames": ["@runeazy/devkit-*"],
       "groupName": "runeazy devkit"
     },
@@ -73,6 +81,19 @@
     {
       "description": "At 0.x a minor may break: only patches of RunEazy's packages automerge",
       "matchPackageNames": ["@runeazy/**", "com.runeazy:**"],
+      "matchCurrentVersion": "<1.0.0",
+      "matchUpdateTypes": ["minor", "major"],
+      "automerge": false
+    },
+    {
+      "description": "The Android SDK by its dependency name: its lookup reads runeazy-sdk's tags, so the rules above that name com.runeazy:* by package may not match it",
+      "matchDepNames": ["com.runeazy:**"],
+      "groupName": "runeazy sdk",
+      "minimumReleaseAge": "0 days",
+      "schedule": ["at any time"]
+    },
+    {
+      "matchDepNames": ["com.runeazy:**"],
       "matchCurrentVersion": "<1.0.0",
       "matchUpdateTypes": ["minor", "major"],
       "automerge": false
