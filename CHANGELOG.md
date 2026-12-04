@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/runeazy/runeazy-devkit/compare/v0.1.1...v0.1.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **renovate:** look up the android sdk from runeazy-sdk's tags ([#12](https://github.com/runeazy/runeazy-devkit/issues/12)) ([9afa0b7](https://github.com/runeazy/runeazy-devkit/commit/9afa0b78bb4bfc69f1f3693a44b04bcbd86ef64e))
+
 ## [0.1.1](https://github.com/runeazy/runeazy-devkit/compare/v0.1.0...v0.1.1) (2026-11-26)
 
 
