@@ -9,3 +9,9 @@ packages:
 minimumReleaseAgeExclude:
   - '@runeazy/*'
   - '@types/node@26.6.7'
+
+overrides:
+  # Security fixes for transitive dependencies that Dependabot cannot update
+  # on its own. Each override touches only the vulnerable range.
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.1
+  'minimatch@>=7.0.0 <11.0.10': ^11.0.10
