@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/runeazy/runeazy-devkit/compare/v0.1.3...v0.1.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* keep the public repository to what the public needs ([#16](https://github.com/runeazy/runeazy-devkit/issues/16)) ([420a438](https://github.com/runeazy/runeazy-devkit/commit/420a438619faa48ddaa4a99893aabadc67010b6a))
+
 ## [0.1.3](https://github.com/runeazy/runeazy-devkit/compare/v0.1.2...v0.1.3) (2026-12-08)
 
 
