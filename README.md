@@ -16,14 +16,8 @@ workflows.
 
 ## Install
 
-The packages are published to npmjs, so anyone installs them with no token:
-
-```bash
-npm install --save-dev @runeazy/devkit-checks
-```
-
-RunEazy's own repositories map `@runeazy` to GitHub Packages while the SDK is there, so every
-release is published to both registries at the same version. In such a repository:
+The packages are published to GitHub Packages. Map the `@runeazy` scope to it in the
+repository's `.npmrc`, so `@runeazy` packages are never looked up anywhere else:
 
 ```ini
 @runeazy:registry=https://npm.pkg.github.com
