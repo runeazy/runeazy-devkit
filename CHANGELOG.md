@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/runeazy/runeazy-devkit/compare/v0.1.2...v0.1.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** patch vulnerable transitive dependencies ([#14](https://github.com/runeazy/runeazy-devkit/issues/14)) ([4baa1ca](https://github.com/runeazy/runeazy-devkit/commit/4baa1ca527874634b730362e33549f7fe9d7a1ed))
+
 ## [0.1.2](https://github.com/runeazy/runeazy-devkit/compare/v0.1.1...v0.1.2) (2026-12-04)
 
 
