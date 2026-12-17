@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/runeazy/runeazy-devkit/compare/v0.1.4...v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **checks:** detect cross-service imports and retired product IDs ([#20](https://github.com/runeazy/runeazy-devkit/issues/20)) ([6771500](https://github.com/runeazy/runeazy-devkit/commit/67715002978193a269b7b9ab1be2b0561b254344))
+
 ## [0.1.4](https://github.com/runeazy/runeazy-devkit/compare/v0.1.3...v0.1.4) (2026-12-15)
 
 
