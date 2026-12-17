@@ -51,7 +51,8 @@ export function sourceBoundaries(root, files, config = {}) {
     function visit(node) {
       const spec = moduleName(node)
       if (from && spec && ts.isStringLiteralLike(spec) && spec.text.startsWith('.')) {
-        const target = service(path.posix.join(path.posix.dirname(file), spec.text))
+        // A bare directory import may resolve through the sibling's index.
+        const target = service(path.posix.join(path.posix.dirname(file), spec.text, '/'))
         if (target && target !== from)
           report(
             spec,

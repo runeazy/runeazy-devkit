@@ -155,9 +155,11 @@ test('dependency-rule: reject literal imports across service roots, including ne
 import { item } from '@example/orders'
 // import { example } from '../../orders/example'
 const sample = "require('../../orders/impl')"`
-  const root = repo({ [file]: good })
+  const root = repo({ [file]: good, 'suite/services/orders/index.ts': 'export const item = 1' })
   assert.equal(dependencyRule(root, [], quiet), 0)
   for (const statement of [
+    "import { item } from '../../orders'",
+    "const x = require('../../orders/')",
     "import type { Item } from '../../orders/impl'",
     "export * from '../../orders/impl'",
     "const x = require('../../orders/impl')",
