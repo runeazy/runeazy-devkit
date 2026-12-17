@@ -123,3 +123,101 @@ test('dependency-rule: path links out of the repo and checkouts fail; allow entr
   writeFileSync(path.join(root, '.github/workflows/ci.yml'), 'steps: []\n')
   assert.equal(dependencyRule(root, [], quiet), 1) // stale allow entry
 })
+
+test('dependency-rule: reject sibling paths and unpublished links, keep versioned consumers', () => {
+  for (const spec of [
+    'file:../other',
+    'link:../other',
+    'portal:../other',
+    '../other',
+    'file:vendor/local',
+  ]) {
+    const root = repo({
+      'package.json': JSON.stringify({ dependencies: { '@runeazy/sample': spec } }),
+    })
+    const lines = []
+    assert.equal(
+      dependencyRule(root, [], (l) => lines.push(l)),
+      1,
+    )
+    assert.match(lines.join('\n'), /package.json: @runeazy\/sample: .*published version/)
+    writeFileSync(
+      path.join(root, 'package.json'),
+      JSON.stringify({ dependencies: { '@runeazy/sample': '^1.2.3' } }),
+    )
+    assert.equal(dependencyRule(root, [], quiet), 0)
+  }
+})
+
+test('dependency-rule: reject literal imports across service roots, including nested services', () => {
+  const file = 'suite/services/cart/src/index.ts'
+  const good = `import { value } from '../types'
+import { item } from '@example/orders'
+// import { example } from '../../orders/example'
+const sample = "require('../../orders/impl')"`
+  const root = repo({ [file]: good, 'suite/services/orders/index.ts': 'export const item = 1' })
+  assert.equal(dependencyRule(root, [], quiet), 0)
+  for (const statement of [
+    "import { item } from '../../orders'",
+    "const x = require('../../orders/')",
+    "import type { Item } from '../../orders/impl'",
+    "export * from '../../orders/impl'",
+    "const x = require('../../orders/impl')",
+    "const x = import('../../orders/impl')",
+    "type T = import('../../orders/impl').T",
+    "import x = require('../../orders/impl')",
+  ]) {
+    writeFileSync(path.join(root, file), good + '\n' + statement)
+    const lines = []
+    assert.equal(
+      dependencyRule(root, [], (l) => lines.push(l)),
+      1,
+    )
+    assert.match(
+      lines.join('\n'),
+      /index.ts:5: .*crosses into suite\/services\/orders.*versioned package/,
+    )
+  }
+})
+
+test('dependency-rule: report only configured stale product fields in JSON and code', () => {
+  const root = repo({
+    'runeazy-checks.json': JSON.stringify({
+      dependencyRule: { retiredProductIds: { old: 'current' }, sourceExempt: ['lessons/**'] },
+    }),
+    'products.json': '{"product_id":"old"}',
+    'client.ts': "const productId = 'old'\nconst label = 'old'",
+    'lessons/example.ts': "const productId = 'old'",
+  })
+  const lines = []
+  assert.equal(
+    dependencyRule(root, [], (l) => lines.push(l)),
+    1,
+  )
+  assert.equal(
+    lines.filter((l) => l.includes('Retired product ID "old". Use "current".')).length,
+    2,
+  )
+  assert.doesNotMatch(lines.join('\n'), /lessons/)
+  writeFileSync(path.join(root, 'products.json'), '{"product_id":"current"}')
+  writeFileSync(path.join(root, 'client.ts'), "const x = {productId: 'current', label: 'old'}")
+  assert.equal(dependencyRule(root, [], quiet), 0)
+})
+
+test('cloud-terms: an exempt lesson does not excuse a new provider dependency in code', () => {
+  const root = repo({
+    'runeazy-checks.json': JSON.stringify({ cloudTerms: { exempt: ['lessons/**'] } }),
+    'scripts/check-cloud-terms.baseline.json': '{"files":{}}',
+    'lessons/demo.ts': "import { Storage } from '@google-cloud/storage'",
+    'src/store.ts': 'export const host = process.env.STORE_HOST',
+  })
+  assert.equal(cloudTerms(root, [], quiet), 0)
+  writeFileSync(path.join(root, 'src/store.ts'), "import { Storage } from '@google-cloud/storage'")
+  const lines = []
+  assert.equal(
+    cloudTerms(root, [], (l) => lines.push(l)),
+    1,
+  )
+  assert.match(lines.join('\n'), /src\/store.ts: 1 lines, the baseline holds 0/)
+  assert.doesNotMatch(lines.join('\n'), /lessons/)
+})
