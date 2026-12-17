@@ -17,9 +17,10 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { readConfig, trackedFiles } from './repo.mjs'
+import { sourceBoundaries } from './source-boundaries.mjs'
 
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
-const PATH_SPEC = /^(file|link|portal):(.+)$/
+const PATH_SPEC = /^(?:file:|link:|portal:)(.+)$|^(\.\.?\/.*|\/.*)$/
 
 function* specs(pkg) {
   for (const field of DEP_FIELDS)
@@ -54,13 +55,14 @@ export function scanDependencies(root) {
     for (const [name, spec] of specs(pkg)) {
       const m = PATH_SPEC.exec(spec)
       if (!m) continue
-      const target = path.resolve(root, path.dirname(file), m[2])
-      const leaves = path.relative(root, target).startsWith('..')
+      const target = path.resolve(root, path.dirname(file), m[1] ?? m[2])
+      const relative = path.relative(root, target)
+      const leaves = relative === '..' || relative.startsWith('..' + path.sep)
       if (leaves) {
         findings.push({
           file,
           target: name,
-          message: `${name}: "${spec}" links outside the repository`,
+          message: `${name}: "${spec}" links outside the repository. Use a published version.`,
         })
       } else if (name.startsWith('@runeazy/') && !ownNames.has(name)) {
         findings.push({
@@ -85,7 +87,7 @@ export function scanDependencies(root) {
           })
       })
   }
-  return findings
+  return findings.concat(sourceBoundaries(root, files, readConfig(root).dependencyRule))
 }
 
 export function dependencyRule(root, _argv = [], log = console.log) {
