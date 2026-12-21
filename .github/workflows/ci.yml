@@ -10,10 +10,10 @@ permissions:
 
 jobs:
   checks:
-    uses: runeazy/.github/.github/workflows/checks.yml@v1
+    uses: runeazy/.github/.github/workflows/checks.yml@2ff3d412a2670f04471e5527316b031bbedf933f # v1
   dco:
     if: github.event_name == 'pull_request'
-    uses: runeazy/.github/.github/workflows/dco.yml@v1
+    uses: runeazy/.github/.github/workflows/dco.yml@2ff3d412a2670f04471e5527316b031bbedf933f # v1
   # Inline, not runeazy/.github's node.yml@v1: that reusable workflow runs npm (npm ci against
   # package-lock.json). Go back to it once it runs pnpm.
   node:
